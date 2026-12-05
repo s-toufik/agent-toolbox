@@ -9,7 +9,7 @@ env:
   APP_ENV: deploy
   LOG_LEVEL: INFO
   DEPLOYMENT_ENVIRONMENT: homelab
-  OTEL_HOST: otel-collector
+  OTEL_HOST: alloy
   OTEL_PORT: "4317"
   TOOLBOX_URL: http://agent-toolbox:8001/mcp
   TOOLBOX_EXTRA_ALLOWED_HOSTS: "{{ .Values.global.domain }}:8001,{{ .Values.global.hostIP }}:8001"
