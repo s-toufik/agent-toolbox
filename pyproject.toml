@@ -46,6 +46,7 @@ dev = [
     "ruff",
     "ty",
     "pre-commit",
+    "import-linter>=2.17",
 ]
 
 [tool.setuptools.packages.find]
@@ -78,3 +79,79 @@ exclude = [".venv", "tests"]
 Homepage = "https://github.com/s-toufik/agent-toolbox"
 Repository = "https://github.com/s-toufik/agent-toolbox"
 Issues = "https://github.com/s-toufik/agent-toolbox/issues"
+
+[tool.importlinter]
+root_packages = ["agent_toolbox", "bootstrap", "pycraftcore"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The hexagon's layers: adapter, then application, then domain"
+type = "layers"
+containers = ["agent_toolbox"]
+layers = ["adapter", "application", "domain"]
+
+[[tool.importlinter.contracts]]
+name = "The toolbox never imports an agent, LangChain, LangGraph or the composition root"
+type = "forbidden"
+source_modules = ["agent_toolbox"]
+forbidden_modules = ["agent", "langchain", "langchain_core", "langchain_openai", "langgraph", "bootstrap"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Outbound adapters never import inbound adapters"
+type = "forbidden"
+source_modules = ["agent_toolbox.adapter.outbound"]
+forbidden_modules = ["agent_toolbox.adapter.inbound"]
+
+[[tool.importlinter.contracts]]
+name = "The domain imports no framework"
+type = "forbidden"
+source_modules = ["agent_toolbox.domain"]
+forbidden_modules = ["fastapi", "starlette", "mcp", "langchain", "langgraph", "pydantic"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "The toolbox reaches MCP and the web only through pycraftcore's ports"
+type = "forbidden"
+source_modules = ["agent_toolbox"]
+forbidden_modules = ["mcp", "starlette", "fastapi", "uvicorn", "granian", "pycraftcore.mcp_sdk", "pycraftcore.web_starlette"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Only the MCP SDK edge of bootstrap imports the web stack; di may build the MCP SDK client"
+type = "forbidden"
+source_modules = ["bootstrap"]
+forbidden_modules = ["mcp", "starlette", "fastapi", "uvicorn", "granian", "pycraftcore.mcp_sdk", "pycraftcore.web_starlette"]
+ignore_imports = [
+    "bootstrap.application.mcp_sdk -> mcp",
+    "bootstrap.application.mcp_sdk -> starlette",
+    "bootstrap.application.mcp_sdk -> fastapi",
+    "bootstrap.application.mcp_sdk -> uvicorn",
+    "bootstrap.application.mcp_sdk -> granian",
+    "bootstrap.application.mcp_sdk -> pycraftcore.mcp_sdk",
+    "bootstrap.application.mcp_sdk -> pycraftcore.mcp_sdk.**",
+    "bootstrap.application.mcp_sdk -> pycraftcore.web_starlette",
+    "bootstrap.application.mcp_sdk -> pycraftcore.web_starlette.**",
+    "bootstrap.application.mcp_sdk.** -> mcp",
+    "bootstrap.application.mcp_sdk.** -> starlette",
+    "bootstrap.application.mcp_sdk.** -> fastapi",
+    "bootstrap.application.mcp_sdk.** -> uvicorn",
+    "bootstrap.application.mcp_sdk.** -> granian",
+    "bootstrap.application.mcp_sdk.** -> pycraftcore.mcp_sdk",
+    "bootstrap.application.mcp_sdk.** -> pycraftcore.mcp_sdk.**",
+    "bootstrap.application.mcp_sdk.** -> pycraftcore.web_starlette",
+    "bootstrap.application.mcp_sdk.** -> pycraftcore.web_starlette.**",
+    "bootstrap.di -> pycraftcore.mcp_sdk",
+    "bootstrap.di -> pycraftcore.mcp_sdk.**",
+    "bootstrap.di.** -> pycraftcore.mcp_sdk",
+    "bootstrap.di.** -> pycraftcore.mcp_sdk.**",
+]
+unmatched_ignore_imports_alerting = "none"
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Nothing imports the src folder as a package"
+type = "forbidden"
+source_modules = ["agent_toolbox", "bootstrap"]
+forbidden_modules = ["src"]
+allow_indirect_imports = true
