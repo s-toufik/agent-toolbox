@@ -347,7 +347,7 @@ npx @modelcontextprotocol/inspector
 | `JWT_KEY` | Required. Signs and checks the tokens `/mcp` asks for: 32 bytes or more, e.g. `openssl rand -hex 32` |
 | `JWT_USERNAME` | The one user who may choose its token's lifetime, `never` included, at `POST /auth/token` |
 | `GRAFANA_MCP_URL`, `MONGODB_MCP_URL`, `POSTGRES_MCP_URL` | Other MCP servers whose tools are republished (see [Tools from other MCP servers](#tools-from-other-mcp-servers)); empty = skipped |
-| `OTEL_HOST`, `OTEL_PORT` | OpenTelemetry collector (gRPC); an empty host turns telemetry off |
+| `OTEL_HOST`, `OTEL_PORT` | An OTLP receiver (gRPC), such as Grafana Alloy; an empty host turns telemetry off |
 
 Tools that reach a backend add their own settings, read through a connector in `config/<APP_ENV>/connector/`. Today the SQL tool reads its SQLite database from `USER_DB_HOST` (folder) and `USER_DB_NAME` (file). `.env.example` is the reference for the full list.
 
@@ -361,7 +361,7 @@ One format for every line the service writes; the third column is the request id
 2026-09-27 10:47:47.785 | INFO     | my-conversation | invoke_tool_usecase:invoke:23 - tool 'file_reader' invoked
 ```
 
-With `OTEL_HOST` set, the same lines also go to the OpenTelemetry collector. Granian's own start and stop lines (`[INFO] Starting granian…`) keep Granian's format; access-log lines carry no request id.
+With `OTEL_HOST` set, the same lines also go to that OTLP receiver. Granian's own start and stop lines (`[INFO] Starting granian…`) keep Granian's format; access-log lines carry no request id.
 
 With `OTEL_HOST` set, every MCP request is a span (`tools/list`, `tools/call <tool>`). A caller that sends its trace context in the request's `_meta`, as the MCP SDK does, gets the toolbox's span in its own trace: the agent's tool calls appear under its `run_tools` step. Notifications (`notifications/initialized`) get no span, so they don't add a one-span trace per session.
 
