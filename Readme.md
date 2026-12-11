@@ -384,7 +384,7 @@ Hexagonal, like the agent: the domain, the use cases and the tools know nothing 
                                                                           McpToolProvider ──► McpClient (SdkMcpClient, wired in bootstrap/di)
 ```
 
-`tests/architecture/test_boundaries.py` enforces it: no agent, LangChain or LangGraph imports; no framework in the domain; `agent_toolbox/` never imports `mcp`, `starlette` or pycraftcore's `mcp_sdk` and `web_starlette` toolkits; in `bootstrap/`, only `bootstrap/application/mcp_sdk/` imports them, and `bootstrap/di/` may build pycraftcore's `SdkMcpClient`.
+Import-linter contracts in `pyproject.toml` (`[tool.importlinter]`) enforce it, run by `make imports` (`uv run lint-imports`), `make check`, pre-commit and CI: no agent, LangChain or LangGraph imports; no framework in the domain; `agent_toolbox/` never imports `mcp`, `starlette` or pycraftcore's `mcp_sdk` and `web_starlette` toolkits; in `bootstrap/`, only `bootstrap/application/mcp_sdk/` imports them, and `bootstrap/di/` may build pycraftcore's `SdkMcpClient`.
 
 Direct calls and calls from sandboxed code go through the same `InvokeToolUseCase`, so they return the same thing — `tests/contract/test_tool_parity.py` checks it.
 
@@ -401,7 +401,7 @@ Direct calls and calls from sandboxed code go through the same `InvokeToolUseCas
 | `src/bootstrap/di/` | The wiring: `ToolboxDI` composes `InternalToolsDI`, `SandboxDI`, `ExternalMcpDI`, `ScopesDI` and `AuthDI` |
 | `src/bootstrap/container/` | `ToolboxContainer`: framework-free; serves each scope on the `ToolServer` it is given, boots and stops the reconciler, builds the actuator |
 | `src/bootstrap/application/` | `toolbox_application.py` (the Granian factory), `application_metadata.py`, and `mcp_sdk/`: the only code that knows the MCP SDK and Starlette (servers per scope, routes, middleware) |
-| `tests/` | Unit, architecture and contract tests; `tests/bootstrap/` runs the app end to end |
+| `tests/` | Unit and contract tests; `tests/bootstrap/` runs the app end to end |
 
 ### Adding a tool
 
@@ -424,7 +424,8 @@ class CountRows(Tool[CountRowsInput, CountRowsOutput]):
 ### Tests and checks
 
 ```bash
-make check        # ruff + ty + pytest
+make check        # ruff + import contracts + ty + pytest
+make imports      # the import-linter contracts in pyproject.toml
 make test
 make lint / make format / make typecheck
 ```
