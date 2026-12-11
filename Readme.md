@@ -384,7 +384,7 @@ Hexagonal, like the agent: the domain, the use cases and the tools know nothing 
                                                                           McpToolProvider ──► McpClient (SdkMcpClient, wired in bootstrap/di)
 ```
 
-Import-linter contracts in `pyproject.toml` (`[tool.importlinter]`) enforce it, run by `make imports` (`uv run lint-imports`), `make check`, pre-commit and CI: no agent, LangChain or LangGraph imports; no framework in the domain; `agent_toolbox/` never imports `mcp`, `starlette` or pycraftcore's `mcp_sdk` and `web_starlette` toolkits; in `bootstrap/`, only `bootstrap/application/mcp_sdk/` imports them, and `bootstrap/di/` may build pycraftcore's `SdkMcpClient`.
+Import-linter contracts in `.importlinter`, at the project's root enforce it, run by `make imports` (`uv run lint-imports .importlinter`), `make check`, pre-commit and CI: no agent, LangChain or LangGraph imports; no framework in the domain; `agent_toolbox/` never imports `mcp`, `starlette` or pycraftcore's `mcp_sdk` and `web_starlette` toolkits; in `bootstrap/`, only `bootstrap/application/mcp_sdk/` imports them, and `bootstrap/di/` may build pycraftcore's `SdkMcpClient`.
 
 Direct calls and calls from sandboxed code go through the same `InvokeToolUseCase`, so they return the same thing — `tests/contract/test_tool_parity.py` checks it.
 
@@ -425,7 +425,7 @@ class CountRows(Tool[CountRowsInput, CountRowsOutput]):
 
 ```bash
 make check        # ruff + import contracts + ty + pytest
-make imports      # the import-linter contracts in pyproject.toml
+make imports      # the import-linter contracts in .importlinter
 make test
 make lint / make format / make typecheck
 ```
