@@ -7,7 +7,7 @@ def test_loads_the_real_configuration_tree(make_settings, logger) -> None:
     configuration = SetApplicationConfiguration(make_settings(), logger)()
 
     assert configuration.connector.mcp("self").transport == "streamable_http"
-    assert configuration.connector.database("users").engine == "sqlite"
+    assert configuration.server.asgi("toolbox").root_path == ""
     assert logger.messages("info")[0].startswith("Loading 'toolbox' schema (debug) from")
 
 

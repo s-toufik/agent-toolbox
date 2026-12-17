@@ -32,17 +32,15 @@ def test_the_scopes_come_from_the_operations_on_the_self_connector(make_di, logg
     assert declared["observation"].patterns == ("grafana_*",)
     assert declared["kitchen"].patterns == ("python_executor",)
     assert [alias.name for alias in declared["kitchen"].aliases] == [
-        "recipes_find",
-        "recipes_count",
-        "recipe_versions_find",
-        "recipe_versions_aggregate",
-        "recipe_versions_schema",
+        "kitchen_query",
+        "recipes_table",
+        "recipe_versions_table",
         "ingredients_table",
     ]
-    assert declared["kitchen"].alias("recipe_versions_find").fixed == {
-        "connectionId": "preconfigured",
-        "database": "kitchen",
-        "collection": "recipe_versions",
+    assert declared["kitchen"].alias("recipe_versions_table").fixed == {
+        "schema_name": "kitchen",
+        "object_name": "recipe_versions",
+        "object_type": "table",
     }
 
 
@@ -131,59 +129,10 @@ def test_an_alias_that_cannot_be_built_while_its_server_answers_stops_the_boot(
         di.check(kitchen_tools(alias, catalog=ToolCatalog([Find()])))
 
 
-_MONGODB_COLLECTION: dict = {
-    "connectionId": {"type": "string", "description": "Connection to use."},
-    "database": {"type": "string", "description": "Database name."},
-    "collection": {"type": "string", "description": "Collection name."},
-}
-_RESPONSE_LIMIT: dict = {
-    "responseBytesLimit": {
-        "type": "number",
-        "default": 1048576,
-        "description": "Most bytes of documents to return.",
-    }
-}
-_MONGODB_REQUIRED: tuple[str, ...] = ("connectionId", "database", "collection")
 REMOTE_SCHEMAS: dict[str, tuple[dict, tuple[str, ...]]] = {
-    "mongodb_find": (
-        _MONGODB_COLLECTION
-        | {
-            "filter": {
-                "type": "object",
-                "description": "Query filter, as for db.collection.find().",
-            },
-            "projection": {"type": "object", "description": "Fields to return or leave out."},
-            "limit": {"type": "number", "default": 10, "description": "Most documents to return."},
-            "sort": {
-                "type": "object",
-                "description": "Sort order: field to 1, -1, 'asc' or 'desc'.",
-            },
-        }
-        | _RESPONSE_LIMIT,
-        _MONGODB_REQUIRED,
-    ),
-    "mongodb_count": (
-        _MONGODB_COLLECTION
-        | {"query": {"type": "object", "description": "Filter of the documents to count."}},
-        _MONGODB_REQUIRED,
-    ),
-    "mongodb_aggregate": (
-        _MONGODB_COLLECTION
-        | {"pipeline": {"type": "array", "description": "Aggregation pipeline stages."}}
-        | _RESPONSE_LIMIT,
-        (*_MONGODB_REQUIRED, "pipeline"),
-    ),
-    "mongodb_collection_schema": (
-        _MONGODB_COLLECTION
-        | {
-            "sampleSize": {
-                "type": "number",
-                "default": 50,
-                "description": "Documents sampled to infer the schema.",
-            }
-        }
-        | _RESPONSE_LIMIT,
-        _MONGODB_REQUIRED,
+    "postgres_execute_sql": (
+        {"sql": {"type": "string", "default": "all", "description": "SQL to run."}},
+        ("sql",),
     ),
     "postgres_get_object_details": (
         {
@@ -217,11 +166,5 @@ def test_the_kitchen_scope_fits_the_real_servers_tools_and_hides_what_it_fixes(
     di.check(tools)
 
     assert [tool.name for tool in tools.tools] == [alias.name for alias in kitchen.aliases]
-    assert set(tools.get("recipes_find").input_model.model_fields) == {
-        "filter",
-        "projection",
-        "limit",
-        "sort",
-        "responseBytesLimit",
-    }
+    assert set(tools.get("kitchen_query").input_model.model_fields) == {"sql"}
     assert set(tools.get("ingredients_table").input_model.model_fields) == set()

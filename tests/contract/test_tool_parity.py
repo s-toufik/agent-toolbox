@@ -7,7 +7,6 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pycraftcore.file_handler.adapter import Handler
 from pycraftcore.mcp_sdk import SdkToolServer, create_server
-from pycraftcore.query_language.adapter import SqlHandlerFactory
 from pycraftcore.runtime.adapter import PythonSafeCodeFactory
 from pycraftcore.runtime.schema import SafeCodeSettings
 
@@ -17,12 +16,10 @@ from agent_toolbox.adapter.outbound.code.python_tool import ExecutePython
 from agent_toolbox.adapter.outbound.file.reader_tool import ReadFile
 from agent_toolbox.adapter.outbound.file.writer_tool import WriteFile
 from agent_toolbox.adapter.outbound.sandbox.python_sandbox import PythonSandbox
-from agent_toolbox.adapter.outbound.sql.sql_tool import QueryUsers
 from agent_toolbox.application.catalog.tool_catalog import ToolCatalog
 from agent_toolbox.application.port.outbound.tool_port import Tool
 from agent_toolbox.application.use_case.invoke_tool_usecase import InvokeToolUseCase
 from agent_toolbox.domain.model.working_directory import WorkingDirectory
-from tests.agent_toolbox.stubs import StubRepository
 
 _SANDBOX_CALL = """
 try:
@@ -45,7 +42,6 @@ def _server(logger, working_directory: Path | None = None) -> MCPServer:
         WorkingDirectory(str(working_directory)) if working_directory else None
     )
     data_tools: list[Tool] = [
-        QueryUsers(StubRepository(rows=[{"id": 1, "name": "ada"}]), SqlHandlerFactory()),
         ReadFile(Handler, toolbox_working_directory),
         WriteFile(Handler, toolbox_working_directory),
     ]
@@ -86,7 +82,6 @@ async def _in_sandbox(server: MCPServer, name: str, arguments: dict[str, Any]) -
     result = await server.call_tool("python_executor", {"code": code})
     outcome: dict[str, Any] = result.structured_content["result"]
     if not outcome["ok"]:
-        # MCP prefixes every tool error with the tool name; the tool's own message follows.
         outcome["error"] = f"Error executing tool {name}: {outcome['error']}"
     return outcome
 
@@ -100,8 +95,6 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("write json", "file_writer", {"file_path": "{dir}/out.json", "data": {"a": [1, 2]}}),
     ("write markdown", "file_writer", {"file_path": "{dir}/out.md", "data": "# Out"}),
     ("write to missing dir", "file_writer", {"file_path": "{dir}/no/out.md", "data": "x"}),
-    ("query", "users_tables", {"query": "SELECT id, name FROM users"}),
-    ("forbidden query", "users_tables", {"query": "DROP TABLE users"}),
 ]
 
 
@@ -121,7 +114,6 @@ async def test_direct_and_sandboxed_calls_return_the_same_thing(
 
 
 async def test_invalid_arguments_are_rejected_on_both_paths(server: MCPServer) -> None:
-    # Both validate against the same input model; only MCP's wording of the error differs.
     direct = await _direct(server, "file_reader", {"start": "x"})
     sandboxed = await _in_sandbox(server, "file_reader", {"start": "x"})
 

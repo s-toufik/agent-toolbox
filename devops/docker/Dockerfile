@@ -29,7 +29,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
     GRANIAN_LOG_ACCESS_ENABLED=true \
     GRANIAN_LOG_ACCESS_FMT="%(addr)s %(method)s %(path)s %(status)d %(dt_ms).1fms"
 
-RUN mkdir -p /data/sqlite /data/working_directory && chown -R app:app /data
+RUN mkdir -p /data/working_directory && chown -R app:app /data
 
 USER app
 EXPOSE 8001
