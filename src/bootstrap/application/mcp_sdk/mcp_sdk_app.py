@@ -11,14 +11,13 @@ from starlette.middleware import Middleware
 
 from agent_toolbox.domain.model.tool_scope import ToolScope
 from bootstrap.application.application_metadata import APPLICATION_NAME, APPLICATION_VERSION
-from bootstrap.application.mcp_sdk.token_route import token_route
+from bootstrap.constant import SERVER_NAME
 from bootstrap.container.toolbox_container import ToolboxContainer
-
-SERVER_NAME: str = "toolbox"
 
 
 def create_mcp_sdk_app(container: ToolboxContainer) -> Starlette:
     connector = container.self_connector
+    parameters = container.server_parameters
     base_path: str = mcp_path(connector)
     servers = {
         scope: create_server(name=_server_name(scope), version=APPLICATION_VERSION)
@@ -26,17 +25,24 @@ def create_mcp_sdk_app(container: ToolboxContainer) -> Starlette:
     }
     container.serve({scope: SdkToolServer(server) for scope, server in servers.items()})
     return create_app(
-        ApiSettings(title=APPLICATION_NAME, version=APPLICATION_VERSION),
+        ApiSettings(
+            title=APPLICATION_NAME,
+            version=APPLICATION_VERSION,
+            root_path=container.server.root_path,
+        ),
         {_scope_path(base_path, scope): server for scope, server in servers.items()},
         connector,
-        routes=[actuator_router(container.actuator), token_route(container.issue_token)],
+        routes=[actuator_router(container.actuator)],
         middleware=[
             Middleware(
-                BearerTokenMiddleware, verifier=container.token_verifier, protected=[base_path]
+                BearerTokenMiddleware,
+                verifier=container.token_verifier,
+                protected=[base_path],
+                required_role=parameters.resource_server.required_role,
             )
         ],
         lifespan=lambda: _running(container),
-        allowed_hosts=container.settings.extra_allowed_hosts,
+        allowed_hosts=parameters.allowed_hosts,
     )
 
 

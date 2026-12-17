@@ -7,14 +7,15 @@ from bootstrap.configuration.settings import ProcessSettings
 from bootstrap.di.toolbox_di import ToolboxDI
 
 REAL_CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
-EXTERNAL_MCP_URLS: tuple[str, ...] = ("GRAFANA_MCP_URL", "MONGODB_MCP_URL", "POSTGRES_MCP_URL")
+EXTERNAL_MCP_URLS: tuple[str, ...] = ("GRAFANA_MCP_URL", "POSTGRES_MCP_URL")
 
 
 @pytest.fixture
 def toolbox_env(monkeypatch, tmp_path) -> Path:
-    monkeypatch.setenv("USER_DB_HOST", str(tmp_path))
-    monkeypatch.setenv("USER_DB_NAME", "users")
     monkeypatch.setenv("TOOLBOX_URL", "http://127.0.0.1:8001/mcp")
+    monkeypatch.setenv("OIDC_ISSUER", "https://sso.example.com/realms/example")
+    monkeypatch.setenv("OIDC_JWKS_URL", "https://sso.example.com/realms/example/certs")
+    monkeypatch.setenv("APP_REQUIRED_ROLE", "tool:use")
     return tmp_path
 
 
@@ -25,8 +26,6 @@ def make_settings(toolbox_env) -> Callable[..., ProcessSettings]:
             "role": "toolbox",
             "environment": "debug",
             "configuration_directory": REAL_CONFIG_DIR,
-            "jwt_key": "k" * 32,
-            "jwt_username": "toufik",
         }
         return ProcessSettings(**values | overrides)
 

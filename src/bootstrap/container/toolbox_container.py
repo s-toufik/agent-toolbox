@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from contextlib import suppress
 from functools import cached_property
 
-from pycraftcore.application_configuration.model import McpConnector
+from pycraftcore.application_configuration.model import AsgiServer, McpConnector
 from pycraftcore.jwt import TokenVerifier
 from pycraftcore.logger.port import Logger
 from pycraftcore.mcp import ToolServer
@@ -13,13 +13,13 @@ from agent_toolbox.adapter.inbound.mcp.tool_binder import ToolBinder
 from agent_toolbox.adapter.inbound.mcp.tool_publisher import McpToolPublisher
 from agent_toolbox.adapter.outbound.code.python_tool import ExecutePython
 from agent_toolbox.application.use_case.invoke_tool_usecase import InvokeToolUseCase
-from agent_toolbox.application.use_case.issue_token_usecase import IssueTokenUseCase
 from agent_toolbox.domain.model.tool_scope import ToolScope
 from bootstrap.application.application_metadata import (
     APPLICATION_AUTHORS,
     APPLICATION_NAME,
     APPLICATION_VERSION,
 )
+from bootstrap.configuration.server_parameters import ServerParameters
 from bootstrap.configuration.settings import ProcessSettings
 from bootstrap.di.toolbox_di import ToolboxDI
 
@@ -34,8 +34,12 @@ class ToolboxContainer(ToolboxDI):
         return self._logging
 
     @property
-    def settings(self) -> ProcessSettings:
-        return self._settings
+    def server(self) -> AsgiServer:
+        return self._server
+
+    @property
+    def server_parameters(self) -> ServerParameters:
+        return self._server_parameters
 
     @property
     def scopes(self) -> tuple[ToolScope, ...]:
@@ -47,11 +51,7 @@ class ToolboxContainer(ToolboxDI):
 
     @property
     def token_verifier(self) -> TokenVerifier:
-        return self._auth.tokens
-
-    @property
-    def issue_token(self) -> IssueTokenUseCase:
-        return self._auth.issue_token
+        return self._token_verifier
 
     @cached_property
     def actuator(self) -> Actuator:
@@ -92,7 +92,7 @@ class ToolboxContainer(ToolboxDI):
             reconciling.cancel()
             with suppress(asyncio.CancelledError):
                 await reconciling
-        await self._stop_factories()
+        await self._close_identity()
         await self._shutdown_telemetry()
         self._logging.info("Toolbox container shut down")
 

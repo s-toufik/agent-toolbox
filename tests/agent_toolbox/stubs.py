@@ -40,37 +40,6 @@ def file_handler_provider(handler: StubFileHandler):
     return provider
 
 
-class StubRepository:
-    def __init__(self, rows: list[dict[str, Any]] | None = None, error: Exception | None = None):
-        self._rows = rows or []
-        self._error = error
-        self.executed: list[str] = []
-
-    async def execute(self, sql: str, parameters: Any = ()) -> list[dict[str, Any]]:
-        if self._error:
-            raise self._error
-        self.executed.append(sql)
-        return self._rows
-
-
-class StubQueryHandler:
-    def __init__(self, query: str, error: Exception | None = None) -> None:
-        self._query = query
-        self._error = error
-
-    def transpile(self) -> str:
-        if self._error:
-            raise self._error
-        return f"TRANSPILED {self._query}"
-
-
-def query_factory(error: Exception | None = None):
-    def factory(query: str, dialect: str = "sqlite") -> StubQueryHandler:
-        return StubQueryHandler(query, error)
-
-    return factory
-
-
 class StubSandbox:
     def __init__(self, run: SandboxRun | None = None, error: str | None = None) -> None:
         self._run = run or SandboxRun(type_name="int", value=4)

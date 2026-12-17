@@ -3,21 +3,19 @@ application_configuration:
   run: async
   log: ${oc.env:LOG_LEVEL,INFO}
 
-  server: {}
+  server:
+    asgi:
+      toolbox: ${server.toolbox}
 
   connector:
-    database:
-      users: ${connector.users}
     telemetry:
       open_telemetry: ${connector.telemetry}
     mcp:
       self: ${connector.self}
       external_mcp_grafana: ${connector.external_mcp_grafana}
-      external_mcp_mongodb: ${connector.external_mcp_mongodb}
       external_mcp_postgres: ${connector.external_mcp_postgres}
 
   operation:
-    users: ${operation.users}
     scope_observation: ${operation.scope_observation}
     scope_analysis: ${operation.scope_analysis}
     scope_coding: ${operation.scope_coding}
@@ -25,5 +23,4 @@ application_configuration:
     scope_kitchen: ${operation.scope_kitchen}
     scope_travel: ${operation.scope_travel}
     external_mcp_grafana: ${operation.external_mcp_grafana}
-    external_mcp_mongodb: ${operation.external_mcp_mongodb}
     external_mcp_postgres: ${operation.external_mcp_postgres}

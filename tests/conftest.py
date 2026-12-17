@@ -48,8 +48,6 @@ def anyio_backend() -> Any:
 
 @pytest.fixture(autouse=True)
 def _null_telemetry(monkeypatch):
-    # .env reaches the test process (ProcessSettings.for_role), so the real provider would
-    # export to the configured collector from background threads.
     from bootstrap.di import base_di
     from tests.support.null_telemetry import NullTelemetryProvider
 
@@ -71,3 +69,11 @@ def spans(_isolate_global_tracer_provider: InMemorySpanExporter) -> Iterator[InM
     _isolate_global_tracer_provider.clear()
     yield _isolate_global_tracer_provider
     _isolate_global_tracer_provider.clear()
+
+
+@pytest.fixture(autouse=True)
+def _test_identity(monkeypatch):
+    from bootstrap.di import toolbox_di
+    from tests.support.identity import AcceptingTokens
+
+    monkeypatch.setattr(toolbox_di, "JwksTokenVerifier", AcceptingTokens)
