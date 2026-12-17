@@ -2,7 +2,7 @@ from agent_toolbox.application.port.outbound.tool_provider_port import ExternalS
 from bootstrap.container.toolbox_container import ToolboxContainer
 from tests.agent_toolbox.stubs import Named, RecordingToolServer
 
-INTERNAL_TOOLS = {"users_tables", "python_executor", "file_reader", "file_writer"}
+INTERNAL_TOOLS = {"python_executor", "file_reader", "file_writer"}
 
 
 class FlakyServer:

@@ -14,7 +14,6 @@ from agent_toolbox.domain.model.working_directory import WorkingDirectory
 
 SANDBOX_TIMEOUT_SECONDS: int = 900
 SANDBOX_MAX_MEMORY_MB: int = 256
-# Each scope gets a sandbox so overall concurrency is limited by the number of scopes times the max sandbox concurrency
 SANDBOX_MAX_CONCURRENCY: int = 8
 
 

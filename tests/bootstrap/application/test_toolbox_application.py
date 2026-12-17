@@ -2,6 +2,8 @@ import pytest
 from starlette.testclient import TestClient
 
 from bootstrap.application.toolbox_application import create_toolbox_application
+from bootstrap.di import toolbox_di
+from tests.support.identity import SIGNED_IN, RoleLessTokens
 
 INITIALIZE = {
     "jsonrpc": "2.0",
@@ -18,18 +20,13 @@ ACCEPT = {"Accept": "application/json, text/event-stream"}
 
 
 @pytest.fixture
-def client(make_settings):
+def client(make_settings, monkeypatch):
+    monkeypatch.setenv("TOOLBOX_ALLOWED_HOSTS", "portal.example.com, other.example.com")
+    monkeypatch.setenv("APP_ROOT_PATH", "/api/toolbox")
     with TestClient(
-        create_toolbox_application(make_settings(extra_allowed_hosts=("sirius:8001",))),
-        base_url="http://127.0.0.1:8001",
+        create_toolbox_application(make_settings()), base_url="http://127.0.0.1:8001"
     ) as client:
         yield client
-
-
-def bearer(client: TestClient, username: str = "toufik", expire: str | None = "never") -> dict:
-    body = {"username": username} | ({"expire": expire} if expire else {})
-    token = client.post("/auth/token", json=body).json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
 
 
 def tools(client: TestClient, path: str, headers: dict) -> set[str]:
@@ -46,7 +43,7 @@ def test_the_actuator_is_open_and_reports_ready_once_booted(client) -> None:
 
 
 def test_each_scope_is_served_at_its_path_with_its_own_server_name(client) -> None:
-    auth = bearer(client)
+    auth = SIGNED_IN
 
     everything = client.post("/mcp", json=INITIALIZE, headers=ACCEPT | auth).json()
     kitchen = client.post("/mcp/kitchen", json=INITIALIZE, headers=ACCEPT | auth).json()
@@ -54,7 +51,6 @@ def test_each_scope_is_served_at_its_path_with_its_own_server_name(client) -> No
     assert everything["result"]["serverInfo"]["name"] == "toolbox"
     assert kitchen["result"]["serverInfo"]["name"] == "toolbox-kitchen"
     assert tools(client, "/mcp", auth) == {
-        "users_tables",
         "python_executor",
         "file_reader",
         "file_writer",
@@ -84,15 +80,35 @@ def test_a_tool_call_through_mcp_runs_the_tool(client) -> None:
         "params": {"name": "python_executor", "arguments": {"code": "result = 6 * 7"}},
     }
 
-    answer = client.post("/mcp/travel", json=call, headers=ACCEPT | bearer(client)).json()
+    answer = client.post("/mcp/travel", json=call, headers=ACCEPT | SIGNED_IN).json()
 
     assert answer["result"]["structuredContent"]["result"] == 42
 
 
-def test_only_the_configured_and_extra_hosts_are_accepted(client) -> None:
-    auth = ACCEPT | bearer(client)
+def test_only_the_configured_and_allowed_hosts_are_accepted(client) -> None:
+    auth = ACCEPT | SIGNED_IN
 
-    allowed = client.post("/mcp", json=INITIALIZE, headers=auth | {"Host": "sirius:8001"})
+    allowed = client.post("/mcp", json=INITIALIZE, headers=auth | {"Host": "portal.example.com"})
     refused = client.post("/mcp", json=INITIALIZE, headers=auth | {"Host": "elsewhere:8001"})
 
     assert (allowed.status_code, refused.status_code) == (200, 421)
+
+
+def test_the_portal_reaches_the_toolbox_under_its_root_path(client) -> None:
+    proxied = client.post(
+        "/api/toolbox/mcp/kitchen",
+        json=INITIALIZE,
+        headers=ACCEPT | SIGNED_IN | {"Host": "portal.example.com"},
+    )
+
+    assert proxied.json()["result"]["serverInfo"]["name"] == "toolbox-kitchen"
+
+
+def test_a_token_without_the_tool_role_is_refused(make_settings, monkeypatch) -> None:
+    monkeypatch.setattr(toolbox_di, "JwksTokenVerifier", RoleLessTokens)
+    with TestClient(
+        create_toolbox_application(make_settings()), base_url="http://127.0.0.1:8001"
+    ) as client:
+        refused = client.post("/mcp", json=INITIALIZE, headers=ACCEPT | SIGNED_IN)
+
+    assert refused.status_code == 403

@@ -1,0 +1,13 @@
+server:
+  toolbox:
+    name: toolbox
+    type: asgi
+    root_path: ${oc.env:APP_ROOT_PATH,""}
+    cors_origins: []
+    parameters:
+      allowed_hosts: ${oc.env:TOOLBOX_ALLOWED_HOSTS,""}
+      resource_server:
+        issuer: ${oc.env:OIDC_ISSUER}
+        jwks_url: ${oc.env:OIDC_JWKS_URL}
+        audience: ${oc.env:OIDC_AUDIENCE,homelab-api}
+        required_role: ${oc.env:APP_REQUIRED_ROLE,""}

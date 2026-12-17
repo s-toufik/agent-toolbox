@@ -72,7 +72,6 @@ class WriteFile(Tool[WriteFileInput, WriteFileOutput]):
 
 
 def _decoded(file_path: str, data: Any) -> Any:
-    # Structured formats also accept their data as a JSON string.
     if not isinstance(data, str) or extension(file_path) in TEXT_FORMATS:
         return data
 

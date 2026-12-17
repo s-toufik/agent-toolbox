@@ -13,13 +13,9 @@ from pycraftcore.authentication.model.no_auth import NoAuth
 def test_external_mcp_servers_without_a_url_are_skipped(make_di, without_external_mcp) -> None:
     external = make_di()._external_mcp
 
-    assert set(external.connectors) == {
-        "external_mcp_grafana",
-        "external_mcp_mongodb",
-        "external_mcp_postgres",
-    }
+    assert set(external.connectors) == {"external_mcp_grafana", "external_mcp_postgres"}
     assert external.sources == []
-    assert external.operations["external_mcp_mongodb"].prefix == "mongodb"
+    assert external.operations["external_mcp_postgres"].prefix == "postgres"
     assert "self" not in external.operations
 
 
@@ -37,35 +33,37 @@ def test_external_mcp_servers_take_their_refresh_pace_from_the_configuration(
 
 
 def test_an_external_operation_that_wraps_tools_is_refused(make_di, monkeypatch) -> None:
-    monkeypatch.setenv("MONGODB_MCP_URL", "http://mongodb-mcp:8000/mcp")
+    monkeypatch.setenv("POSTGRES_MCP_URL", "http://postgres-mcp:8000/sse")
     external = make_di()._external_mcp
     external.__dict__["operations"] = {
-        "external_mcp_mongodb": McpOperation(
-            name="external_mcp_mongodb",
+        "external_mcp_postgres": McpOperation(
+            name="external_mcp_postgres",
             type=OperationType.mcp,
             connector=McpConnector(
-                name="external_mcp_mongodb",
+                name="external_mcp_postgres",
                 type=ConnectorType.mcp,
                 auth=NoAuth(type=AuthType.none),
-                base_url="http://mongodb-mcp:8000/mcp",
+                base_url="http://postgres-mcp:8000/sse",
                 timeout=30,
             ),
-            tools=[McpTool(name="recipes_find", tool="find")],
+            tools=[McpTool(name="kitchen_query", tool="execute_sql")],
         )
     }
 
     with pytest.raises(
-        ValueError, match="'external_mcp_mongodb' wraps tools: wrap them in a scope"
+        ValueError, match="'external_mcp_postgres' wraps tools: wrap them in a scope"
     ):
         _ = external.sources
 
 
 def test_a_tool_waits_for_its_server_only_while_that_server_is_down_or_unset(make_di) -> None:
     external = make_di()._external_mcp
-    external.health.down("mongodb", "connection refused")
+    unset = external.waits_for_its_server("grafana_search_dashboards")
+    external.health.down("postgres", "connection refused")
+    down = external.waits_for_its_server("postgres_execute_sql")
     external.health.up("postgres")
 
-    assert external.waits_for_its_server("mongodb_find")
-    assert external.waits_for_its_server("grafana_search_dashboards")
+    assert (unset, down) == (True, True)
     assert not external.waits_for_its_server("postgres_execute_sql")
+    assert not external.waits_for_its_server("python_executor")
     assert not external.waits_for_its_server("file_reader")
