@@ -30,7 +30,7 @@ dependencies = [
     "granian",
     "uvloop",
     "orjson",
-    "pycraftcore[application_configuration,authentication,context,file_handler,jwt,logger,mcp_sdk,oidc,runtime-sandbox,telemetry,web_starlette]>=9.1.0",
+    "pycraftcore[application_configuration,authentication,context,file_handler,jwt,logger,mcp_sdk,oidc,runtime-sandbox,telemetry,web_starlette]>=9.1.1",
     "httpx",
     "pydantic>=2",
     "python-dotenv",
