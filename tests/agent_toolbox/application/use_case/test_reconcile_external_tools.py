@@ -154,3 +154,27 @@ async def test_without_external_servers_there_is_no_loop(logger) -> None:
     use_case, *_ = reconciler(logger)
 
     await asyncio.wait_for(use_case.run(), timeout=1)
+
+
+class FailingPublisher:
+    def publish(self, change: CatalogChange) -> None:
+        raise ValueError("'for' is not a valid parameter name")
+
+
+async def test_a_publisher_that_fails_is_logged_and_the_others_still_get_the_tools(logger) -> None:
+    grafana = Server("grafana_search")
+    catalog = ToolCatalog([Named("file_reader")])
+    health = DependencyHealth()
+    publisher = Publisher()
+    use_case = ReconcileExternalTools([ExternalSource("grafana", grafana)], catalog, health, logger)
+    use_case.publish_to(FailingPublisher())
+    use_case.publish_to(publisher)
+
+    await use_case.reconcile()
+
+    assert [tool.name for tool in publisher.changes[0].added] == ["grafana_search"]
+    assert health.is_up("grafana")
+    assert logger.messages("error") == [
+        "External MCP 'grafana': its tools could not all be served: "
+        "'for' is not a valid parameter name"
+    ]
