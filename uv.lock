@@ -15,7 +15,7 @@ resolution-markers = [
 
 [[package]]
 name = "agent-toolbox"
-version = "2.0.2"
+version = "2.0.3"
 source = { editable = "." }
 dependencies = [
     { name = "granian" },
@@ -47,7 +47,7 @@ requires-dist = [
     { name = "granian" },
     { name = "httpx" },
     { name = "orjson" },
-    { name = "pycraftcore", extras = ["application-configuration", "authentication", "context", "file-handler", "jwt", "logger", "mcp-sdk", "oidc", "runtime-sandbox", "telemetry", "web-starlette"], specifier = ">=9.1.0" },
+    { name = "pycraftcore", extras = ["application-configuration", "authentication", "context", "file-handler", "jwt", "logger", "mcp-sdk", "oidc", "runtime-sandbox", "telemetry", "web-starlette"], specifier = ">=9.1.1" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv" },
     { name = "starlette" },
@@ -1942,11 +1942,11 @@ wheels = [
 
 [[package]]
 name = "pycraftcore"
-version = "9.1.0"
+version = "9.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b9/82/26d9a28865f08f23b17c3868da1450c9396826eb1f9c9612c6fc0ff318a3/pycraftcore-9.1.0.tar.gz", hash = "sha256:151105e3ca146bdfa788f620b2f9c65f0d681cd38992dcdfb4592247b63c32bd", size = 163345, upload-time = "2026-12-17T21:32:11.515Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d2/97/cf9d2afd887e1406dfa917685607deb86ddc98cac472f4b67877472f67a5/pycraftcore-9.1.1.tar.gz", hash = "sha256:c5283015eaf625ba85d959b7237430c4ca2e34420d2afed3da6f7c28afcc2f3d", size = 163559, upload-time = "2026-12-20T00:13:06.058Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/02/fb/543bfea5316bc1ae816a7ff9c08686adbe92fd4d9c279dd2b52654f16ce4/pycraftcore-9.1.0-py3-none-any.whl", hash = "sha256:998b8ec5fb8c4a49ec4f5a458f0058afa407f720cd56afd0e4f408b68e7658cf", size = 240781, upload-time = "2026-12-17T21:32:10.236Z" },
+    { url = "https://files.pythonhosted.org/packages/59/72/d68505a153a0dfdf13104f5f97260c024ef2ddfa5973e4cf11071fc2f2c3/pycraftcore-9.1.1-py3-none-any.whl", hash = "sha256:2b2ee96707154359fbc9c22d45f98388a14a1d770c82594d48284fe1f8c6c529", size = 241077, upload-time = "2026-12-20T00:13:04.42Z" },
 ]
 
 [package.optional-dependencies]

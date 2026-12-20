@@ -76,8 +76,17 @@ class ReconcileExternalTools:
                 f"{_listed(' removed', list(change.removed))}"
             )
             for publisher in self._publishers:
-                publisher.publish(change)
+                self._publish(source.name, publisher, change)
         return True
+
+    def _publish(self, name: str, publisher: ToolPublisher, change: CatalogChange) -> None:
+        try:
+            publisher.publish(change)
+        except Exception as exception:
+            self._logger.error(
+                f"External MCP '{name}': its tools could not all be served: "
+                f"{self._describe_error(exception)}"
+            )
 
 
 def _listed(label: str, names: list[str]) -> str:

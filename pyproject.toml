@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-toolbox"
-version = "2.0.2"
+version = "2.0.3"
 authors = [
     { name = "Toufik Saouchi" },
 ]
@@ -30,7 +30,7 @@ dependencies = [
     "granian",
     "uvloop",
     "orjson",
-    "pycraftcore[application_configuration,authentication,context,file_handler,jwt,logger,mcp_sdk,oidc,runtime-sandbox,telemetry,web_starlette]>=9.1.0",
+    "pycraftcore[application_configuration,authentication,context,file_handler,jwt,logger,mcp_sdk,oidc,runtime-sandbox,telemetry,web_starlette]>=9.1.1",
     "httpx",
     "pydantic>=2",
     "python-dotenv",
