@@ -89,7 +89,9 @@ The tool's description keeps the same size however many tools there are: a lead 
 ```python
 import pandas as pd
 
-rows = postgres_execute_sql(sql="SELECT course, COUNT(*) AS recipes FROM kitchen.recipes GROUP BY course")
+rows = postgres_execute_sql(
+    sql="SELECT course, COUNT(*) AS recipes FROM kitchen.recipes GROUP BY course"
+)
 df = pd.DataFrame(rows["result"])
 file_writer(file_path="recipes_by_course.csv", data=df.to_dict("records"))
 result = df.sort_values("recipes", ascending=False).head(3).to_dict("records")
