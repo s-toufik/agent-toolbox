@@ -268,7 +268,7 @@ class CountRows(Tool[CountRowsInput, CountRowsOutput]):
 
 ### Add a scope or another server
 
-- **A scope:** one `mcp` operation on the `self` connector in `config/debug/operation/scope.yml`, with its `name` and its patterns and wrapped tools as `tools`, listed under `operation:` in `config/root.yml`. Give the agent that uses it `TOOLBOX_URL=http://agent-toolbox.apps.svc/mcp/<scope>` in homelab-infra's apps registry.
+- **A scope:** one `mcp` operation on the `self` connector in `config/debug/operation/scope.yml`, with its `name` and its patterns and wrapped tools as `tools`, listed under `operation:` in `config/root.yml`. An agent uses it by naming it as `tool_scope` in agent-runtime's `agents/<name>/agent.yml`: the agent adds `/<scope>` to its `TOOLBOX_URL` (`http://agent-toolbox.apps.svc/mcp` in the homelab).
 - **A server:** a connector `external_mcp_<name>` in `config/<APP_ENV>/connector/mcp.yml` (its URL from an environment variable, `''` by default), an operation of the same name with its `prefix` in `config/<APP_ENV>/operation/mcp.yml`, both listed in `config/root.yml`, and the variable in `.env.example` and `devops/helm/values.yml`.
 
 ### Test
